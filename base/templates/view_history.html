@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order History - Canteen{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-color: #434E78;
+        --bg-light: #f8f9fa;
+    }
+
+    .sidebar {
+        background: linear-gradient(180deg, var(--primary-color) 0%, #2c3454 100%);
+        color: #fff;
+        min-height: 100vh;
+    }
+
+    .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.8);
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 5px;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+    }
+
+    .history-card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar p-3 d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-center mb-4 pt-3">
+                    <h4 class="fw-bold">CANTEEN</h4>
+                    <hr class="text-white-50">
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a href="{% url 'base:dashboard' %}" class="nav-link"><i
+                                class="fas fa-th-large me-2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a href="{% url 'base:food_menu' %}" class="nav-link"><i
+                                class="fas fa-utensils me-2"></i> Menu</a></li>
+                    <li class="nav-item"><a href="{% url 'base:view_history' %}" class="nav-link active"><i
+                                class="fas fa-history me-2"></i> History</a></li>
+                </ul>
+            </div>
+            <a href="{% url 'base:logout' %}" class="btn btn-danger w-100 mb-3">Logout</a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+            <h2 class="fw-bold mb-4">Your Order History</h2>
+
+            {% if orders %}
+            <div class="row g-4">
+                {% for order in orders %}
+                <div class="col-12">
+                    <div class="card history-card p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-2">
+                                <h6 class="text-muted small mb-1">ORDER ID</h6>
+                                <h5 class="fw-bold mb-0">#{{ order.id }}</h5>
+                            </div>
+                            <div class="col-md-3">
+                                <h6 class="text-muted small mb-1">ITEMS</h6>
+                                <p class="mb-0">
+                                    {% for item in order.items.all %}
+                                    {{ item.quantity }}x {{ item.food_item.name }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </p>
+                            </div>
+                            <div class="col-md-2">
+                                <h6 class="text-muted small mb-1">TOTAL</h6>
+                                <h5 class="fw-bold mb-0 text-primary">${{ order.total_price }}</h5>
+                            </div>
+                            <div class="col-md-2">
+                                <h6 class="text-muted small mb-1">PAYMENT</h6>
+                                <span class="badge bg-light text-dark">{{ order.get_payment_method_display }}</span>
+                            </div>
+                            <div class="col-md-2">
+                                <h6 class="text-muted small mb-1">STATUS</h6>
+                                {% if order.status == 'pending' %}
+                                <span class="status-badge bg-warning p-2">Pending</span>
+                                {% elif order.status == 'preparing' %}
+                                <span class="status-badge bg-info text-white p-2">Preparing</span>
+                                {% elif order.status == 'ready' %}
+                                <span class="status-badge bg-primary p-2 text-white">Ready for Pickup</span>
+                                {% elif order.status == 'completed' %}
+                                <span class="status-badge bg-success p-2">Completed</span>
+                                {% else %}
+                                <span class="status-badge bg-danger p-2">Cancelled</span>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-1 text-end">
+                                <small class="text-muted">{{ order.created_at|date:"M d" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-receipt fa-4x mb-3 text-muted"></i>
+                <h4 class="text-muted">No orders yet.</h4>
+                <a href="{% url 'base:food_menu' %}" class="btn btn-primary px-4 mt-3 rounded-pill">Explore Menu</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

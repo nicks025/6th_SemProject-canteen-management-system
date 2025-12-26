@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}User Dashboard - Canteen{% endblock %}
+
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-color: #434E78;
+        --secondary-color: #5b68a7;
+        --accent-color: #ffc107;
+        --bg-light: #f8f9fa;
+    }
+
+    body {
+        background-color: var(--bg-light);
+    }
+
+    .sidebar {
+        background: linear-gradient(180deg, var(--primary-color) 0%, #2c3454 100%);
+        color: #fff;
+        min-height: 100vh;
+        box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.8);
+        margin: 5px 0;
+        border-radius: 8px;
+        padding: 12px 15px;
+        transition: all 0.3s;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        transform: translateX(5px);
+    }
+
+    .card-stats {
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.3s;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .card-stats:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .bg-soft-primary {
+        background-color: rgba(67, 78, 120, 0.1);
+        color: var(--primary-color);
+    }
+
+    .bg-soft-success {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+
+    .bg-soft-warning {
+        background-color: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+
+    .order-table th {
+        background-color: #f1f3f9;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar p-3 d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-center mb-4 pt-3">
+                    <div class="mb-2 mx-auto"
+                        style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255,255,255,0.2);">
+                        {% if user_profile and user_profile.profile_picture %}
+                        <img src="{{ user_profile.profile_picture.url }}" alt="Profile"
+                            style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                        <div class="d-flex align-items-center justify-content-center h-100 bg-secondary"
+                            style="font-size: 2rem;">👤</div>
+                        {% endif %}
+                    </div>
+                    <h5 class="mb-0 text-truncate">{{ user_profile.fullname|default:request.user.username }}</h5>
+                    <small class="text-white-50">Customer Account</small>
+                </div>
+                <ul class="nav flex-column mt-4">
+                    <li class="nav-item">
+                        <a href="{% url 'base:dashboard' %}" class="nav-link active">
+                            <i class="fas fa-th-large me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'base:food_menu' %}" class="nav-link">
+                            <i class="fas fa-utensils me-2"></i> Order Food
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'base:view_history' %}" class="nav-link">
+                            <i class="fas fa-history me-2"></i> Order History
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'base:profileSetting' %}" class="nav-link">
+                            <i class="fas fa-user-cog me-2"></i> Profile
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <a href="{% url 'base:logout' %}" class="btn btn-danger w-100 mt-3">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold">Welcome back, {{ request.user.username }}!</h3>
+                <a href="{% url 'base:food_menu' %}" class="btn btn-primary px-4 rounded-pill">
+                    <i class="fas fa-plus me-2"></i> New Order
+                </a>
+            </div>
+
+            <!-- Stats -->
+            <div class="row mb-5">
+                <div class="col-md-4">
+                    <div class="card card-stats p-4 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon bg-soft-primary me-3">
+                                <i class="fas fa-shopping-basket"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-0">Total Orders</p>
+                                <h2 class="mb-0 fw-bold">{{ total_orders }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-stats p-4 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon bg-soft-warning me-3">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-0">Pending Orders</p>
+                                <h2 class="mb-0 fw-bold">{{ pending_orders }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card card-stats p-4 shadow-sm">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon bg-soft-success me-3">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-0">Completed</p>
+                                <h2 class="mb-0 fw-bold">{{ completed_orders }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="card border-none shadow-sm rounded-15">
+                <div class="card-header bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">Recent Orders</h5>
+                    <a href="{% url 'base:view_history' %}" class="btn btn-sm btn-link">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table order-table mb-0 align-middle">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Order ID</th>
+                                    <th>Items</th>
+                                    <th>Total Price</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td class="ps-4 fw-bold">#{{ order.id }}</td>
+                                    <td>
+                                        {% for item in order.items.all %}
+                                        {{ item.food_item.name }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    <td>${{ order.total_price }}</td>
+                                    <td><span class="badge bg-light text-dark">{{ order.get_payment_method_display
+                                            }}</span></td>
+                                    <td>
+                                        {% if order.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                        {% elif order.status == 'preparing' %}
+                                        <span class="badge bg-info text-white">Preparing</span>
+                                        {% elif order.status == 'ready' %}
+                                        <span class="badge bg-primary">Ready</span>
+                                        {% elif order.status == 'completed' %}
+                                        <span class="badge bg-success">Completed</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No orders found. Order some
+                                        food!</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile Settings - Canteen{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-color: #434E78;
+        --secondary-color: #5b68a7;
+        --bg-light: #f8f9fa;
+    }
+
+    body {
+        background-color: var(--bg-light);
+    }
+
+    .sidebar {
+        background: linear-gradient(180deg, var(--primary-color) 0%, #2c3454 100%);
+        color: #fff;
+        min-height: 100vh;
+        box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.8);
+        margin: 5px 0;
+        border-radius: 8px;
+        padding: 12px 15px;
+        transition: all 0.3s;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar .nav-link.active {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        transform: translateX(5px);
+    }
+
+    .main-card {
+        border: none;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .profile-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        padding: 30px;
+        color: white;
+    }
+
+    .btn-primary {
+        background-color: var(--primary-color);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+        background-color: #343d61;
+        transform: translateY(-2px);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #4b5563;
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 12px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(67, 78, 120, 0.1);
+    }
+
+    .section-title {
+        color: var(--primary-color);
+        font-weight: 700;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .profile-pic-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+    }
+
+    .profile-pic-preview {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar p-3 d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-center mb-4 pt-3">
+                    <div class="mb-2 mx-auto"
+                        style="width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255,255,255,0.2);">
+                        {% if user_profile and user_profile.profile_picture %}
+                        <img src="{{ user_profile.profile_picture.url }}" alt="Profile"
+                            style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                        <div class="d-flex align-items-center justify-content-center h-100 bg-secondary"
+                            style="font-size: 2rem;">👤</div>
+                        {% endif %}
+                    </div>
+                    <h5 class="mb-0 text-truncate">{{ user_profile.fullname|default:request.user.username }}</h5>
+                    <small class="text-white-50">Customer Account</small>
+                </div>
+                <ul class="nav flex-column mt-4">
+                    <li class="nav-item"><a href="{% url 'base:dashboard' %}" class="nav-link"><i
+                                class="fas fa-th-large me-2"></i> Dashboard</a></li>
+                    <li class="nav-item"><a href="{% url 'base:food_menu' %}" class="nav-link"><i
+                                class="fas fa-utensils me-2"></i> Order Food</a></li>
+                    <li class="nav-item"><a href="{% url 'base:view_history' %}" class="nav-link"><i
+                                class="fas fa-history me-2"></i> History</a></li>
+                    <li class="nav-item"><a href="{% url 'base:profileSetting' %}" class="nav-link active"><i
+                                class="fas fa-user-cog me-2"></i> Profile</a></li>
+                </ul>
+            </div>
+            <a href="{% url 'base:logout' %}" class="btn btn-danger w-100 mb-3"><i class="fas fa-sign-out-alt"></i>
+                Logout</a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="main-card">
+                        <div class="profile-header text-center">
+                            <h2 class="mb-1 fw-bold">Account Settings</h2>
+                            <p class="mb-0 opacity-75">Update your personal information and security preferences</p>
+                        </div>
+
+                        <div class="p-4 p-md-5">
+                            <!-- Flash Messages -->
+                            {% if messages %}
+                            {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-12 mb-4"
+                                role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                                    aria-label="Close"></button>
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+
+                            <!-- Profile Picture Section -->
+                            <div class="mb-5 pb-5 border-bottom">
+                                <h5 class="section-title"><i class="fas fa-camera"></i> Profile Picture</h5>
+                                <form method="post" enctype="multipart/form-data"
+                                    class="d-flex flex-column flex-md-row align-items-center gap-4 mt-4">
+                                    {% csrf_token %}
+                                    <div class="profile-pic-container">
+                                        {% if user_profile.profile_picture %}
+                                        <img src="{{ user_profile.profile_picture.url }}" alt="Profile"
+                                            class="profile-pic-preview">
+                                        {% else %}
+                                        <div class="profile-pic-preview bg-light d-flex align-items-center justify-content-center text-secondary"
+                                            style="font-size: 3rem;">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-grow-1 w-100">
+                                        <label for="profile_picture"
+                                            class="form-label d-block text-center text-md-start">Upload New
+                                            Picture</label>
+                                        <div class="input-group">
+                                            <input type="file" class="form-control" id="profile_picture"
+                                                name="profile_picture" accept="image/*" required>
+                                            <button type="submit" class="btn btn-primary px-4">Upload</button>
+                                        </div>
+                                        <small class="text-muted mt-2 d-block">Recommended: Square image, max 2MB (JPG,
+                                            PNG)</small>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="row g-5">
+                                <!-- Personal Info -->
+                                <div class="col-md-6">
+                                    <h5 class="section-title"><i class="fas fa-id-card"></i> Personal Info</h5>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <div class="mb-3">
+                                            <label for="fullname" class="form-label">Full Name</label>
+                                            <input type="text" class="form-control" id="fullname" name="fullname"
+                                                value="{{ user_profile.fullname|default:'' }}"
+                                                placeholder="Enter your full name" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="phone" class="form-label">Phone Number</label>
+                                            <input type="text" class="form-control" id="phone" name="phone"
+                                                value="{{ user_profile.phone|default:'' }}" placeholder="+977 980000000"
+                                                required>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label for="address" class="form-label">Delivery Address</label>
+                                            <textarea class="form-control" id="address" name="address" rows="3"
+                                                placeholder="Enter your default delivery address"
+                                                required>{{ user_profile.address|default:'' }}</textarea>
+                                        </div>
+                                        <button type="submit" name="update_info" class="btn btn-primary w-100">
+                                            <i class="fas fa-save me-2"></i> Save Changes
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Security -->
+                                <div class="col-md-6">
+                                    <h5 class="section-title"><i class="fas fa-lock"></i> Security</h5>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <div class="mb-3">
+                                            <label for="current_password" class="form-label">Current Password</label>
+                                            <input type="password" class="form-control" id="current_password"
+                                                name="current_password" placeholder="••••••••" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="new_password" class="form-label">New Password</label>
+                                            <input type="password" class="form-control" id="new_password"
+                                                name="new_password" placeholder="••••••••" required>
+                                        </div>
+                                        <div class="mb-4">
+                                            <label for="confirm_password" class="form-label">Confirm New
+                                                Password</label>
+                                            <input type="password" class="form-control" id="confirm_password"
+                                                name="confirm_password" placeholder="••••••••" required>
+                                        </div>
+                                        <button type="submit" class="btn btn-secondary w-100 rounded-10 py-2 border-0"
+                                            style="background-color: #f3f4f6; color: #374151; font-weight: 600;">
+                                            Update Password
+                                        </button>
+                                        <div class="mt-3 text-center">
+                                            <small class="text-muted"><i class="fas fa-info-circle me-1"></i> Use at
+                                                least 8 characters</small>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

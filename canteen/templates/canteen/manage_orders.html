@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Orders - Canteen{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --canteen-primary: #1a237e;
+        --sidebar-width: 260px;
+    }
+
+    .sidebar {
+        width: var(--sidebar-width);
+        background: var(--canteen-primary);
+        color: white;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+    }
+
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 30px;
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.7);
+        padding: 15px 25px;
+        transition: 0.3s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .order-card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<div class="sidebar d-flex flex-column">
+    <div class="p-4 text-center">
+        <h3 class="fw-bold mb-0">Canteen Dept.</h3>
+    </div>
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a href="{% url 'canteen:dashboard' %}" class="nav-link">
+                <i class="fas fa-home me-2"></i> Overview
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'canteen:manage_orders' %}" class="nav-link active">
+                <i class="fas fa-shopping-cart me-2"></i> Manage Orders
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="{% url 'canteen:manage_food' %}" class="nav-link">
+                <i class="fas fa-hamburger me-2"></i> Food Items
+            </a>
+        </li>
+    </ul>
+</div>
+
+<div class="main-content">
+    <h2 class="fw-bold mb-4">Customer Orders</h2>
+
+    <div class="row g-4">
+        {% for order in orders %}
+        <div class="col-md-6">
+            <div class="card order-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0">Order #{{ order.id }}</h5>
+                        <small class="text-muted">
+                            Customer: {{ order.user.username }} | {{ order.created_at|date:"M d, H:i" }}
+                        </small>
+                    </div>
+
+                    <span class="badge 
+                        {% if order.status == 'pending' %}bg-warning
+                        {% elif order.status == 'preparing' %}bg-info
+                        {% elif order.status == 'ready' %}bg-primary
+                        {% elif order.status == 'completed' %}bg-success
+                        {% elif order.status == 'cancelled' %}bg-danger
+                        {% else %}bg-secondary
+                        {% endif %} p-2">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="text-muted small fw-bold">ITEMS:</h6>
+                    <ul class="list-unstyled mb-0">
+                        {% for item in order.items.all %}
+                        <li>{{ item.quantity }}x {{ item.food_item.name }} - ${{ item.price }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold">Total: ${{ order.total_price }}</span>
+                    <span class="badge bg-light text-dark">{{ order.get_payment_method_display }}</span>
+                </div>
+
+                <div class="mt-auto">
+                    <form action="{% url 'canteen:update_order_status' order.id %}" method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="pending" {% if order.status=='pending' %}selected{% endif %}>Pending</option>
+                            <option value="preparing" {% if order.status=='preparing' %}selected{% endif %}>Preparing
+                            </option>
+                            <option value="ready" {% if order.status=='ready' %}selected{% endif %}>Ready</option>
+                            <option value="completed" {% if order.status=='completed' %}selected{% endif %}>Completed
+                            </option>
+                            <option value="cancelled" {% if order.status=='cancelled' %}selected{% endif %}>Cancelled
+                            </option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary px-3">Update</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 py-5 text-center">
+            <p class="text-muted">No orders yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

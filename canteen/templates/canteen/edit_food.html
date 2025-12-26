@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Food - Canteen{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --canteen-primary: #1a237e;
+        --sidebar-width: 260px;
+    }
+
+    .sidebar {
+        width: var(--sidebar-width);
+        background: var(--canteen-primary);
+        color: white;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+    }
+
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 30px;
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.7);
+        padding: 15px 25px;
+        transition: 0.3s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .form-card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        background: white;
+    }
+</style>
+
+<div class="sidebar d-flex flex-column">
+    <div class="p-4 text-center">
+        <h3 class="fw-bold mb-0">Canteen Dept.</h3>
+    </div>
+    <ul class="nav flex-column">
+        <li class="nav-item"><a href="{% url 'canteen:dashboard' %}" class="nav-link"><i class="fas fa-home me-2"></i>
+                Overview</a></li>
+        <li class="nav-item"><a href="{% url 'canteen:manage_orders' %}" class="nav-link"><i
+                    class="fas fa-shopping-cart me-2"></i> Manage Orders</a></li>
+        <li class="nav-item"><a href="{% url 'canteen:manage_food' %}" class="nav-link active"><i
+                    class="fas fa-hamburger me-2"></i> Food Items</a></li>
+    </ul>
+</div>
+
+<div class="main-content">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card form-card p-5">
+                    <h2 class="fw-bold mb-4">Edit Food Item: {{ food.name }}</h2>
+                    <form action="{% url 'canteen:edit_food' food.id %}" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Item Name</label>
+                                <input type="text" name="name" class="form-control" value="{{ food.name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Price ($)</label>
+                                <input type="number" step="0.01" name="price" class="form-control"
+                                    value="{{ food.price }}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Category</label>
+                                <select name="category" class="form-select" required>
+                                    {% for code, name in categories %}
+                                    <option value="{{ code }}" {% if food.category==code %}selected{% endif %}>{{ name
+                                        }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Description</label>
+                                <textarea name="description" class="form-control"
+                                    rows="3">{{ food.description }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Food Image</label>
+                                {% if food.image %}
+                                <div class="mb-2"><img src="{{ food.image.url }}" width="100" class="rounded"></div>
+                                {% endif %}
+                                <input type="file" name="image" class="form-control" accept="image/*">
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch mt-3">
+                                    <input class="form-check-input" type="checkbox" name="is_available" id="isAvailable"
+                                        {% if food.is_available %}checked{% endif %}>
+                                    <label class="form-check-label fw-bold" for="isAvailable">Item Available for
+                                        Order</label>
+                                </div>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary px-5 py-2 fw-bold">Save Changes</button>
+                                <a href="{% url 'canteen:manage_food' %}"
+                                    class="btn btn-link text-muted ms-2">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

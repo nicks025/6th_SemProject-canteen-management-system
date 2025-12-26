@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Canteen Department - Dashboard{% endblock %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --canteen-primary: #1a237e;
+        --canteen-secondary: #303f9f;
+        --sidebar-width: 260px;
+    }
+
+    body {
+        background-color: #f4f6f9;
+    }
+
+    .sidebar {
+        width: var(--sidebar-width);
+        background: var(--canteen-primary);
+        color: white;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+    }
+
+    .main-content {
+        margin-left: var(--sidebar-width);
+        padding: 30px;
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.7);
+        padding: 15px 25px;
+        transition: 0.3s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .stat-card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<div class="sidebar d-flex flex-column">
+    <div class="p-4 text-center">
+        <h3 class="fw-bold mb-0">Canteen Dept.</h3>
+        <small class="text-white-50">Staff Portal</small>
+    </div>
+    <hr class="mx-3 text-white-50">
+    <ul class="nav flex-column">
+        <li class="nav-item"><a href="{% url 'canteen:dashboard' %}" class="nav-link active"><i
+                    class="fas fa-home me-2"></i> Overview</a></li>
+        <li class="nav-item"><a href="{% url 'canteen:manage_orders' %}" class="nav-link"><i
+                    class="fas fa-shopping-cart me-2"></i> Manage Orders</a></li>
+        <li class="nav-item"><a href="{% url 'canteen:manage_food' %}" class="nav-link"><i
+                    class="fas fa-hamburger me-2"></i> Food Items</a></li>
+    </ul>
+    <div class="mt-auto p-4">
+        <a href="{% url 'base:logout' %}" class="btn btn-outline-light w-100">Logout</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="fw-bold">Dashboard Overview</h2>
+        <div class="date-now text-muted">{{ "now"|date:"l, F d, Y" }}</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card stat-card p-4 bg-primary text-white">
+                <h6>Total Orders</h6>
+                <h2>{{ total_orders }}</h2>
+                <i class="fas fa-shopping-bag position-absolute opacity-25"
+                    style="right:20px; bottom:20px; font-size: 3rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card p-4 bg-warning text-dark">
+                <h6>Pending Orders</h6>
+                <h2>{{ pending_orders }}</h2>
+                <i class="fas fa-clock position-absolute opacity-25"
+                    style="right:20px; bottom:20px; font-size: 3rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card p-4 bg-success text-white">
+                <h6>Preparing</h6>
+                <h2>{{ preparing_orders }}</h2>
+                <i class="fas fa-fire position-absolute opacity-25"
+                    style="right:20px; bottom:20px; font-size: 3rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card stat-card border-none">
+        <div class="card-header bg-white p-4">
+            <h5 class="mb-0 fw-bold">Recent Active Orders</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">OrderID</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td class="ps-4">#{{ order.id }}</td>
+                            <td>{{ order.user.username }}</td>
+                            <td>
+                                {% for item in order.items.all %}
+                                {{ item.food_item.name }} (x{{ item.quantity }}){% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>${{ order.total_price }}</td>
+                            <td>
+                                <span
+                                    class="badge {% if order.status == 'pending' %}bg-warning{% elif order.status == 'preparing' %}bg-info{% elif order.status == 'ready' %}bg-primary{% elif order.status == 'completed' %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ order.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'canteen:manage_orders' %}"
+                                    class="btn btn-sm btn-outline-primary">Process</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4">No recent orders.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

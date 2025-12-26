@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-2 vh-100 p-3 d-flex flex-column justify-content-between sidebar"
+            style="background: #0f172a; color: #fff;">
+            <div>
+                <h4>Admin Panel</h4>
+                <ul class="nav flex-column mt-4">
+                    <li class="nav-item"><a href="{% url 'base:admin_dashboard' %}"
+                            class="nav-link text-white">Dashboard</a></li>
+                    <li class="nav-item"><a href="{% url 'base:account_settings' %}" class="nav-link text-white">Manage
+                            Accounts</a></li>
+                    <li class="nav-item"><a href="{% url 'canteen:dashboard' %}" class="nav-link text-warning">Canteen
+                            Portal</a></li>
+                </ul>
+            </div>
+            <div>
+                <a href="{% url 'base:admin_logout' %}" class="btn logout-btn w-100 text-white mt-3"
+                    style="background: #ec4899;">Logout</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+            <h2>Account Settings</h2>
+            <button id="addAccountBtn" class="btn btn-primary mb-3">+ Add Account</button>
+
+            <table class="table table-bordered table-striped" id="accountTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Admin</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr data-user-id="{{ user.id }}" data-username="{{ user.username }}" data-email="{{ user.email }}"
+                        data-is-staff="{{ user.is_staff }}" data-is-active="{{ user.is_active }}">
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>{{ user.is_staff }}</td>
+                        <td>{{ user.is_active }}</td>
+                        <td>
+                            <button class="editBtn btn btn-sm btn-warning">Edit</button>
+                            <button class="deleteBtn btn btn-sm btn-danger">Delete</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // CSRF token for AJAX
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+                if (cookie.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    const table = document.getElementById('accountTable');
+    const addBtn = document.getElementById('addAccountBtn');
+
+    // Add Account Inline Form
+    addBtn.addEventListener('click', () => {
+        const tbody = table.querySelector('tbody');
+        const formRow = document.createElement('tr');
+        formRow.innerHTML = `
+        <td>New</td>
+        <td><input type="text" class="form-control form-control-sm" placeholder="Username"></td>
+        <td><input type="email" class="form-control form-control-sm" placeholder="Email"></td>
+        <td>
+            <select class="form-select form-select-sm">
+                <option value="false" selected>User</option>
+                <option value="true">Admin</option>
+            </select>
+        </td>
+        <td>
+            <select class="form-select form-select-sm">
+                <option value="true" selected>Active</option>
+                <option value="false">Inactive</option>
+            </select>
+        </td>
+        <td>
+            <button class="btn btn-success btn-sm saveNew">Save</button>
+            <button class="btn btn-secondary btn-sm cancelNew">Cancel</button>
+        </td>
+    `;
+        tbody.prepend(formRow);
+
+        formRow.querySelector('.cancelNew').addEventListener('click', () => formRow.remove());
+
+        formRow.querySelector('.saveNew').addEventListener('click', () => {
+            const username = formRow.querySelector('input[type="text"]').value.trim();
+            const email = formRow.querySelector('input[type="email"]').value.trim();
+            const isStaff = formRow.querySelector('select:nth-of-type(1)').value;
+            const isActive = formRow.querySelector('select:nth-of-type(2)').value;
+
+            fetch("{% url 'base:add_account' %}", {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrftoken, 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `username=${username}&email=${email}&is_staff=${isStaff}&is_active=${isActive}`
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) location.reload();
+                    else alert(data.message);
+                });
+        });
+    });
+
+    // Edit & Delete
+    table.addEventListener('click', (e) => {
+        const btn = e.target;
+        const tr = btn.closest('tr');
+
+        if (btn.classList.contains('editBtn')) {
+            const username = tr.dataset.username;
+            const email = tr.dataset.email;
+            const isStaff = tr.dataset.isStaff === 'true';
+            const isActive = tr.dataset.isActive === 'true';
+
+            tr.innerHTML = `
+            <td>${tr.dataset.userId}</td>
+            <td><input type="text" class="form-control form-control-sm" value="${username}"></td>
+            <td><input type="email" class="form-control form-control-sm" value="${email}"></td>
+            <td>
+                <select class="form-select form-select-sm">
+                    <option value="false" ${!isStaff ? 'selected' : ''}>User</option>
+                    <option value="true" ${isStaff ? 'selected' : ''}>Admin</option>
+                </select>
+            </td>
+            <td>
+                <select class="form-select form-select-sm">
+                    <option value="true" ${isActive ? 'selected' : ''}>Active</option>
+                    <option value="false" ${!isActive ? 'selected' : ''}>Inactive</option>
+                </select>
+            </td>
+            <td>
+                <button class="btn btn-success btn-sm saveEdit">Save</button>
+                <button class="btn btn-secondary btn-sm cancelEdit">Cancel</button>
+            </td>
+        `;
+
+            tr.querySelector('.cancelEdit').addEventListener('click', () => location.reload());
+
+            tr.querySelector('.saveEdit').addEventListener('click', () => {
+                const newUsername = tr.querySelector('input[type="text"]').value.trim();
+                const newEmail = tr.querySelector('input[type="email"]').value.trim();
+                const newIsStaff = tr.querySelector('select:nth-of-type(1)').value;
+                const newIsActive = tr.querySelector('select:nth-of-type(2)').value;
+
+                fetch(`/admin/account/edit/${tr.dataset.userId}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrftoken, 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `username=${newUsername}&email=${newEmail}&is_staff=${newIsStaff}&is_active=${newIsActive}`
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) location.reload();
+                        else alert(data.message);
+                    });
+            });
+
+        } else if (btn.classList.contains('deleteBtn')) {
+            if (confirm('Are you sure you want to delete this account?')) {
+                fetch(`/admin/account/delete/${tr.dataset.userId}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrftoken }
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) location.reload();
+                        else alert(data.message);
+                    });
+            }
+        }
+    });
+</script>
+
+{% endblock %}

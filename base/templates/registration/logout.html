@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Logged Out{% endblock %}
+
+{% block content %}
+<div class="container d-flex align-items-center justify-content-center vh-100">
+    <div class="text-center">
+        <h2 class="mb-3">You have been logged out.</h2>
+        <p class="text-muted">Redirecting you to the home page...</p>
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Redirect to home page after 1 second
+    setTimeout(function () {
+        window.location.href = "{% url 'base:home' %}";
+    }, 1000);
+</script>
+
+<meta http-equiv="refresh" content="2; url={% url 'base:home' %}" />
+{% endblock %}
